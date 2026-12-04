@@ -11,6 +11,10 @@ EnvironmentFile=/etc/soc-agent/env
 # Dates in issue titles follow Danish time, not the container's UTC.
 Environment=TZ=Europe/Copenhagen
 ExecStart=/opt/soc-agent/venv/bin/python -I /opt/soc-agent/soc_agent.py --watch
+# Runs only when the agent exited 0. When these pings stop (agent broken, container
+# or network down, GitHub unreachable so not even a failure issue), healthchecks.io
+# notifies the phone from outside. A failed ping must not fail the run ("-").
+ExecStartPost=-/usr/bin/curl -fsS -m 10 --retry 3 --retry-all-errors -o /dev/null ${SOC_AGENT_HEALTHCHECK_WATCH_URL}
 TimeoutStartSec=10min
 # Remembers which merges looked unhealthy at the last check (watch.json).
 StateDirectory=soc-agent

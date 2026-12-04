@@ -27,7 +27,9 @@ One run:
   7. Posts the digest issue (label soc-digest) linking the findings and PRs.
      ATTENTION and ACTION digests are assigned to the owner, which GitHub
      Mobile turns into a push; OK digests are not. A run that breaks posts an
-     assigned failure issue (label soc-agent-failure).
+     assigned failure issue (label soc-agent-failure). A run that succeeds is
+     pinged to healthchecks.io by systemd (ExecStartPost), so a run that never
+     happens, or breaks without reaching GitHub, still reaches the phone.
 
 Watch mode (--watch, every 15 minutes, no Claude): after a merge that touched
 apps/ or charts/, if an Argo CD application the merge affects is not Healthy
