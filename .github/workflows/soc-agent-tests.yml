@@ -1,0 +1,27 @@
+name: SOC agent tests
+
+on:
+  pull_request:
+    paths:
+      - "soc-agent/**"
+      - ".github/workflows/soc-agent-tests.yml"
+  push:
+    branches: [main]
+    paths:
+      - "soc-agent/**"
+      - ".github/workflows/soc-agent-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          # The soc-agent container runs Debian 12, whose python3 is 3.11.
+          python-version: "3.11"
+      # Standard library only: the tests stub the Anthropic SDK and PyJWT.
+      - run: python -m unittest discover -s soc-agent/tests -v

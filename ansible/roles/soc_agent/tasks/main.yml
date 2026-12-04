@@ -73,6 +73,18 @@
       - soc_agent_github_app_client_id is match('^Iv')
     fail_msg: Set the federation ids and the GitHub App client id in group_vars/soc_agent.yml.
 
+# Without them nobody notices when the agent stops running.
+- name: Check that the healthchecks.io ping URLs are set
+  ansible.builtin.assert:
+    that:
+      - soc_agent_healthcheck_digest_url | default('') is match('^https://')
+      - soc_agent_healthcheck_watch_url | default('') is match('^https://')
+      - soc_agent_healthcheck_digest_url != soc_agent_healthcheck_watch_url
+    fail_msg: >-
+      Set soc_agent_healthcheck_digest_url and soc_agent_healthcheck_watch_url
+      in secrets.yml (two different healthchecks.io checks, see secrets.yml.example).
+    quiet: true
+
 - name: Write the agent's credentials
   ansible.builtin.template:
     src: env.j2
