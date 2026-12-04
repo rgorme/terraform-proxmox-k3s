@@ -57,7 +57,13 @@ each difference in configuration first. Back up the resulting local
 
 K3s settings are managed in `/etc/rancher/k3s/config.yaml`, not in custom
 systemd `ExecStart` definitions. The official K3s installer owns the service
-units, making normal installer-based upgrades possible.
+units.
+
+Ansible only installs K3s on nodes that do not have it (`k3s_version` in
+`ansible/group_vars/all.yml`). Upgrades go through gitops: Renovate opens a PR
+bumping the version in `kustomize/system-upgrade/plans.yaml`, and once it is
+merged system-upgrade-controller upgrades the masters one at a time, then
+drains and upgrades the workers one at a time.
 
 The shared API endpoint is on the support vm Nginx on the external
 support VM forwards TCP traffic to both servers. Server configuration retains:

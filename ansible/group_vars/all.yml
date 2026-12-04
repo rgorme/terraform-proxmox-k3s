@@ -1,3 +1,6 @@
+# Version for nodes that do not have k3s yet. Running nodes are upgraded by
+# system-upgrade-controller from gitops (kustomize/system-upgrade/plans.yaml),
+# which also upgrades a new node to the cluster's version right after it joins.
 k3s_version: v1.36.2+k3s1
 k3s_oidc_issuer_url: https://authentik.gormsboel.dk/application/o/k3s/
 k3s_oidc_client_id: kubernetes
