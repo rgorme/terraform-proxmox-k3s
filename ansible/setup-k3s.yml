@@ -224,14 +224,17 @@
       changed_when: false
       failed_when: false
 
-    - name: Install pinned K3s server version
+    # Install only: upgrades come from system-upgrade-controller in gitops
+    # (kustomize/system-upgrade/plans.yaml). Comparing with k3s_version here
+    # would downgrade the node again after an upgrade.
+    - name: Install K3s server if missing
       ansible.builtin.shell: curl -sfL https://get.k3s.io | sh -
       args:
         executable: /bin/sh
       environment:
         INSTALL_K3S_EXEC: server
         INSTALL_K3S_VERSION: "{{ k3s_version }}"
-      when: k3s_version not in k3s_installed_version.stdout
+      when: k3s_installed_version.rc != 0
       notify: Restart K3s server
 
     - name: Flush K3s server handlers
@@ -285,16 +288,15 @@
       changed_when: false
       failed_when: false
 
-    - name: Install pinned K3s agent version
+    # Install only, see the server play.
+    - name: Install K3s agent if missing
       ansible.builtin.shell: curl -sfL https://get.k3s.io | sh -
       args:
         executable: /bin/sh
       environment:
         INSTALL_K3S_EXEC: agent
         INSTALL_K3S_VERSION: "{{ k3s_version }}"
-      when:
-        - k3s_installed_version.rc != 0 or
-          k3s_version not in (k3s_installed_version.stdout | default(''))
+      when: k3s_installed_version.rc != 0
       notify: Restart K3s agent
 
     - name: Flush K3s agent handlers
